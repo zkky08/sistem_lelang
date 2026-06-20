@@ -1,0 +1,88 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+
+model Users {
+  id         Int         @id @default(autoincrement())
+  nama       String
+  email      String      @unique
+  password   String
+  role       String      @default("PESERTA")
+  no_hp      String?
+  alamat     String?
+  created_at DateTime    @default(now())
+  updated_at DateTime    @updatedAt
+
+  barang     Barang[]    @relation("PetugasBarang")
+  penawaran  Penawaran[]
+  pemenang_lelang PemenangLelang[]
+}
+
+model Barang {
+  id          Int          @id @default(autoincrement())
+  kode_barang String       @unique
+  nama_barang String       
+  kategori    String
+  deskripsi   String
+  kondisi     String
+  harga_awal  Decimal
+  foto        String?
+  status      String       @default("MENUNGGU")
+  
+  petugas_id  Int
+  petugas     Users        @relation("PetugasBarang", fields: [petugas_id], references: [id])
+  
+  created_at  DateTime     @default(now())
+  updated_at  DateTime     @updatedAt
+
+  lelang      Lelang[]
+  pemenang_lelang PemenangLelang[]
+}
+
+model Lelang {
+  id              Int          @id @default(autoincrement())
+  barang_id       Int
+  tanggal_mulai   DateTime
+  tanggal_selesai DateTime
+  status          String       @default("AKTIF")
+  
+  barang          Barang       @relation(fields: [barang_id], references: [id])
+  
+  created_at      DateTime     @default(now())
+
+  penawaran       Penawaran[]
+  pemenang_lelang PemenangLelang[]
+}
+
+model Penawaran {
+  id         Int      @id @default(autoincrement())
+  lelang_id  Int
+  peserta_id Int
+  nominal    Decimal
+  created_at DateTime @default(now())
+
+  lelang     Lelang   @relation(fields: [lelang_id], references: [id])
+  peserta    Users    @relation(fields: [peserta_id], references: [id])
+}
+
+model PemenangLelang {
+  id           Int      @id @default(autoincrement())
+  lelang_id    Int
+  barang_id    Int
+  peserta_id   Int
+  harga_menang Decimal
+  created_at   DateTime @default(now())
+
+  lelang       Lelang   @relation(fields: [lelang_id], references: [id])
+  barang       Barang   @relation(fields: [barang_id], references: [id])
+  peserta      Users    @relation(fields: [peserta_id], references: [id])
+}
